@@ -1,0 +1,13 @@
+{
+  "name": "huajiao-calendar-web",
+  "version": "3.3.3",
+  "private": true,
+  "description": "花椒日历网页版：同一份单文件前端，部署到公网供 iPhone 添加到主屏幕使用",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node serve.js",
+    "icons": "node -e \"require('child_process').execSync('python tools/make_icons.py',{stdio:'inherit'})\""
+  }
+}
