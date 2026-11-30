@@ -14,7 +14,9 @@ web/
 ├── api/proxy.js        教务取数代理（部署到 Vercel 时自动成为函数）
 ├── icons/              180 / 192 / 512 三种图标
 ├── tools/make_icons.py 图标生成脚本，换图标时重跑
+├── tools/deploy-vercel.js 不依赖 CLI 的部署脚本（备用）
 ├── vercel.json         缓存头配置
+├── .vercelignore       不发布 serve.js / tools 等到线上
 └── package.json
 ```
 
@@ -36,14 +38,37 @@ node serve.js
 
 ### Vercel（推荐）
 
-1. 把 `web/` 这个目录推到 GitHub 仓库（可以只推这个目录，也可以整个项目推上去后在 Vercel 里把 Root Directory 设成 `web`）。
-2. 打开 vercel.com，用 GitHub 账号登录 → Add New → Project → 选中仓库。
-3. Root Directory 选 `web`（如果你推的是整个项目）；只推了 web 目录就留默认。
-4. Framework Preset 选 **Other**，不用填构建命令，直接 Deploy。
+**为什么不能直接用 GitHub Pages**：GitHub Pages 是纯静态托管，`api/proxy.js` 这个函数跑不起来，
+页面能打开但一取课表就 404。所以 GitHub 只用来存代码，部署交给 Vercel。
+
+代码已经推到 `web-pwa` 分支了，直接导入就行：
+
+1. 打开 vercel.com，点 **Continue with GitHub** 登录（不用另外注册）。
+2. **Add New → Project**，在列表里找到 `fjheng/huajiao-android`，点 Import。
+   首次会要求授权 Vercel 读取仓库，同意即可。
+3. 在配置页做三个关键设置：
+   - **Branch**（Git Branch）：选 `web-pwa`，不要用 `main`——`main` 是安卓项目，根目录没有网页。
+   - **Root Directory**：点 Edit，填 `web`。
+   - **Framework Preset**：选 `Other`。构建命令、输出目录都留空。
+4. 点 **Deploy**，等十几秒。
 
 拿到 `https://xxx.vercel.app` 这样的地址，iPhone 打开就能用。
 
-不想碰 GitHub 也可以装个命令行工具：`npm i -g vercel`，然后在 `web/` 目录里执行 `vercel`，按提示登录、一路回车，它会把这个目录传上去。
+以后改代码：把改动推到 `web-pwa` 分支，Vercel 会自动重新部署，不用再点任何东西。
+
+<details>
+<summary>想用命令行部署（这台机器上碰过壁，记一下）</summary>
+
+`tools/deploy-vercel.js` 是走 REST API 的备用方案，绕开 CLI。
+
+**这台机器不能用 Vercel CLI**：计算机名是中文「方佳恒」，CLI 把它拼进请求头，
+Node 会抛 `Cannot convert argument to a ByteString` 错误，连 `vercel login` 都过不去。
+环境变量覆盖无效，因为 CLI 是原生二进制，直接读系统主机名。
+
+所以要么改计算机名为英文，要么用那个脚本（需要 `VERCEL_TOKEN`）。
+
+</details>
+
 
 ### 国内访问慢怎么办
 
