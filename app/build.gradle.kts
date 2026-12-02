@@ -10,8 +10,8 @@ android {
         applicationId = "com.huajiao.calendar"
         minSdk = 24
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.2"
+        versionCode = 25
+        versionName = "3.4"
     }
 
     buildTypes {
