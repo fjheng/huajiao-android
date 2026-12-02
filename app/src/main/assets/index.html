@@ -14694,8 +14694,13 @@ __mods["app"] = {  };
 
   const REPO = 'fjheng/huajiao-android';
   const PAGES = `https://github.com/${REPO}/releases`;
-  const VERSION_JSON = `https://cdn.jsdelivr.net/gh/${REPO}@main/version.json`;
   const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
+
+  /* 国内直连 GitHub 不稳，按可达概率排：jsDelivr → gitmirror → 官方 API */
+  const VERSION_SOURCES = [
+    `https://cdn.jsdelivr.net/gh/${REPO}@latest/version.json`,
+    `https://raw.gitmirror.com/${REPO}/main/version.json`,
+  ];
 
   /* ---------- 1. 顶栏 ---------- */
   let raf = 0;
@@ -14839,20 +14844,29 @@ __mods["app"] = {  };
     });
   }
 
-  /** 先问 jsDelivr 上的 version.json（国内可达性好），拿不到再问 GitHub API */
+  /** 依次问几个镜像，拿到版本清单就停；都拿不到再问 GitHub API */
   function checkLatest(current) {
-    return fetchJson(VERSION_JSON + '?t=' + Date.now(), 4500)
-      .then((j) => ({ version: j.version || j.tag, url: j.apk || PAGES }))
-      .catch(() =>
-        fetchJson(LATEST_API, 6000).then((j) => ({
-          version: j.tag_name || j.name,
-          url: (j.assets && j.assets[0] && j.assets[0].browser_download_url) || PAGES,
-        })),
-      )
-      .then((info) => {
-        if (!info.version) throw new Error('empty');
-        return { ...info, newer: cmpVersion(info.version, current) > 0 };
-      });
+    const done = (version, url) => {
+      if (!version) throw new Error('empty');
+      return { version, url: url || PAGES, newer: cmpVersion(version, current) > 0 };
+    };
+
+    function fromJson(url) {
+      return fetchJson(url, 4000).then((j) => done(j.version || j.tag, j.apk));
+    }
+
+    let chain = Promise.reject(new Error('start'));
+    for (const url of VERSION_SOURCES) {
+      chain = chain.catch(() => fromJson(url));
+    }
+    return chain.catch(() =>
+      fetchJson(LATEST_API, 5000).then((j) =>
+        done(
+          j.tag_name || j.name,
+          (j.assets && j.assets[0] && j.assets[0].browser_download_url) || PAGES,
+        ),
+      ),
+    );
   }
 
   function hookVersionRow() {
