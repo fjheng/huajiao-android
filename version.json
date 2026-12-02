@@ -1,0 +1,7 @@
+{
+  "version": "3.4",
+  "apk": "https://github.com/fjheng/huajiao-android/releases/download/v3.4/huajiao-calendar-3.4-debug.apk",
+  "page": "https://github.com/fjheng/huajiao-android/releases",
+  "at": "2026-12-02",
+  "notes": "月视图按当天节数分色；学期统计可读取整学期真实数据；界面按 iOS / SwiftUI 重做"
+}
